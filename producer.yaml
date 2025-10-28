@@ -1,0 +1,39 @@
+# Redpanda Connect Producer Config for Testing Reconnection
+#
+# Usage:
+#   ./redpanda-connect run test-reconnect-producer.yaml
+#
+# This produces a message every 2 seconds to test-reconnect-topic
+
+input:
+  generate:
+    interval: 2s
+    count: 0  # Infinite
+    mapping: |
+      root.timestamp = now().format_timestamp("2006-01-02T15:04:05Z07:00")
+      root.message = "Test message at " + root.timestamp
+      root.sequence = counter()
+
+output:
+  kafka_franz:
+    seed_brokers:
+      - localhost:19092
+      - localhost:29092
+      - localhost:39092
+    topic: test-reconnect-topic
+    max_in_flight: 10
+    timeout: 30s
+
+    # Connection resilience settings
+    tcp_user_timeout: 60s
+    metadata_max_age: 2m
+
+    # Producer settings
+    compression: snappy
+    batching:
+      count: 10
+      period: 1s
+
+logger:
+  level: INFO
+  format: logfmt

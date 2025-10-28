@@ -1,0 +1,95 @@
+version: '3.8'
+
+services:
+  redpanda-1:
+    image: redpandadata/redpanda:latest
+    container_name: redpanda-broker-1
+    command:
+      - redpanda
+      - start
+      - --smp=1
+      - --memory=1G
+      - --overprovisioned
+      - --node-id=0
+      - --check=false
+      - --kafka-addr=internal://0.0.0.0:9093,external://0.0.0.0:9092
+      - --advertise-kafka-addr=internal://redpanda-1:9093,external://localhost:19092
+      - --rpc-addr=0.0.0.0:33145
+      - --advertise-rpc-addr=redpanda-1:33145
+    ports:
+      - "19092:9092"
+      - "19644:9644"
+    networks:
+      - redpanda-network
+    healthcheck:
+      test: ["CMD-SHELL", "rpk cluster health | grep -q 'Healthy:.*true' && echo 'OK' || exit 1"]
+      interval: 5s
+      timeout: 10s
+      retries: 10
+      start_period: 10s
+
+  redpanda-2:
+    image: redpandadata/redpanda:latest
+    container_name: redpanda-broker-2
+    command:
+      - redpanda
+      - start
+      - --smp=1
+      - --memory=1G
+      - --overprovisioned
+      - --node-id=1
+      - --check=false
+      - --kafka-addr=internal://0.0.0.0:9093,external://0.0.0.0:9092
+      - --advertise-kafka-addr=internal://redpanda-2:9093,external://localhost:29092
+      - --rpc-addr=0.0.0.0:33145
+      - --advertise-rpc-addr=redpanda-2:33145
+      - --seeds=redpanda-1:33145
+    ports:
+      - "29092:9092"
+      - "29644:9644"
+    networks:
+      - redpanda-network
+    depends_on:
+      redpanda-1:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "rpk cluster health | grep -q 'Healthy:.*true' && echo 'OK' || exit 1"]
+      interval: 5s
+      timeout: 10s
+      retries: 10
+      start_period: 10s
+
+  redpanda-3:
+    image: redpandadata/redpanda:latest
+    container_name: redpanda-broker-3
+    command:
+      - redpanda
+      - start
+      - --smp=1
+      - --memory=1G
+      - --overprovisioned
+      - --node-id=2
+      - --check=false
+      - --kafka-addr=internal://0.0.0.0:9093,external://0.0.0.0:9092
+      - --advertise-kafka-addr=internal://redpanda-3:9093,external://localhost:39092
+      - --rpc-addr=0.0.0.0:33145
+      - --advertise-rpc-addr=redpanda-3:33145
+      - --seeds=redpanda-1:33145
+    ports:
+      - "39092:9092"
+      - "39644:9644"
+    networks:
+      - redpanda-network
+    depends_on:
+      redpanda-1:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "rpk cluster health | grep -q 'Healthy:.*true' && echo 'OK' || exit 1"]
+      interval: 5s
+      timeout: 10s
+      retries: 10
+      start_period: 10s
+
+networks:
+  redpanda-network:
+    driver: bridge
