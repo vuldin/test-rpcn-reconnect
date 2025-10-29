@@ -1,6 +1,6 @@
-# Kafka Connection Reconnection Testing Guide
+# RPCN franz-go Connection Reconnection Testing Guide
 
-This directory contains resources for manually testing the Kafka reconnection fix during broker rolling upgrades.
+This directory contains resources for manually testing the franz-go reconnection fix during broker rolling upgrades.
 
 ## Overview
 
